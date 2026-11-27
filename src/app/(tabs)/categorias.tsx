@@ -28,7 +28,11 @@ export default function CategoriasScreen() {
       setError('El nombre de la categoría es obligatorio.');
       return;
     }
-    await addCategory(name.trim(), icon, color);
+    const result = await addCategory(name.trim(), icon, color);
+    if (!result.ok) {
+      setError(result.error ?? 'No se pudo guardar la categoría.');
+      return;
+    }
     setName('');
     setIcon(ICON_OPTIONS[0]);
     setColor(COLOR_OPTIONS[0]);

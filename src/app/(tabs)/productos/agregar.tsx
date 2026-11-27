@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useInventory } from '../../../context/InventoryContext';
@@ -33,7 +33,7 @@ export default function AgregarProducto() {
 
   const handleSave = async () => {
     if (!validate()) return;
-    await addProduct({
+    const result = await addProduct({
       name: name.trim(),
       categoryId,
       description: description.trim() || undefined,
@@ -42,7 +42,13 @@ export default function AgregarProducto() {
       minStock: Number(minStock),
       supplier: supplier.trim() || undefined,
     });
-    router.back();
+    if (!result.ok) {
+      Alert.alert('No se pudo guardar', result.error ?? 'Intenta de nuevo.');
+      return;
+    }
+    Alert.alert('Listo', 'Producto guardado en la base de datos.', [
+      { text: 'OK', onPress: () => router.back() },
+    ]);
   };
 
   return (

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useInventory } from '../../../context/InventoryContext';
@@ -37,7 +37,9 @@ export default function NuevaSalida() {
       setGeneralError(result.error ?? 'No se pudo registrar la salida.');
       return;
     }
-    router.back();
+    Alert.alert('Listo', 'Salida registrada y stock actualizado en la base de datos.', [
+      { text: 'OK', onPress: () => router.back() },
+    ]);
   };
 
   return (

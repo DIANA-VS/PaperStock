@@ -65,7 +65,7 @@ export default function DetalleProducto() {
 
   const handleSave = async () => {
     if (!validate()) return;
-    await updateProduct(product.id, {
+    const result = await updateProduct(product.id, {
       name: name.trim(),
       categoryId,
       description: description.trim() || undefined,
@@ -74,13 +74,22 @@ export default function DetalleProducto() {
       minStock: Number(minStock),
       supplier: supplier.trim() || undefined,
     });
+    if (!result.ok) {
+      Alert.alert('No se pudo actualizar', result.error ?? 'Intenta de nuevo.');
+      return;
+    }
     setEditMode(false);
+    Alert.alert('Listo', 'Producto actualizado en la base de datos.');
   };
 
   const handleDelete = () => {
     Alert.alert('Eliminar producto', `¿Seguro que quieres eliminar "${product.name}"? Esta acción no se puede deshacer.`, [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Eliminar', style: 'destructive', onPress: async () => { await deleteProduct(product.id); router.back(); } },
+      { text: 'Eliminar', style: 'destructive', onPress: async () => {
+        const result = await deleteProduct(product.id);
+        if (!result.ok) { Alert.alert('No se pudo eliminar', result.error ?? 'Intenta de nuevo.'); return; }
+        router.back();
+      } },
     ]);
   };
 
